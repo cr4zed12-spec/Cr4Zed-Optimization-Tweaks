@@ -1,0 +1,72 @@
+<HTML>
+<HEAD>
+<TITLE>CR4ZED ULTIMATE</TITLE>
+<HTA:APPLICATION ID="Cr4ZedUlt" SCROLL="no" SINGLEINSTANCE="yes" WINDOWSTATE="normal" BORDER="thin" CAPTION="yes">
+
+<STYLE>
+    body { background-color: #000; color: #00ff41; font-family: 'Consolas', monospace; text-align: center; margin: 0; padding: 0; }
+    .header { font-size: 45px; font-weight: bold; color: #00ff41; padding: 20px 0 5px 0; text-shadow: 0 0 15px #00ff41; }
+    .tagline { font-size: 9px; color: #333; letter-spacing: 3px; margin-bottom: 20px; text-transform: uppercase; }
+    .btn { background: #000; color: #00ff41; border: 1px solid #00ff41; padding: 14px; width: 90%; cursor: pointer; font-weight: bold; font-size: 13px; margin: 5px auto; display: block; }
+    .btn:hover { background: #00ff41; color: #000; box-shadow: 0 0 20px #00ff41; }
+    #console { border: 1px solid #1a1a1a; background: #050505; padding: 10px; font-size: 11px; margin: 15px auto; width: 85%; height: 80px; color: #0af; text-align: left; overflow: hidden; }
+</STYLE>
+
+<SCRIPT LANGUAGE="VBScript">
+    Sub Window_OnLoad: window.resizeTo 420, 580: End Sub
+    Set objShell = CreateObject("WScript.Shell")
+
+    Sub Log(msg)
+        document.getElementById("console").innerHTML = "> " & msg & "<br>" & document.getElementById("console").innerHTML
+    End Sub
+
+    ' --- 1. MEM REDUCT ENGINE ---
+    Sub RunMem()
+        Log "INJECTING KERNEL_LINK... FLUSHING RAM"
+        ps = "powershell -NoProfile -WindowStyle Hidden -Command ""$c='[DllImport(\""psapi.dll\"")]public static extern bool EmptyWorkingSet(IntPtr h);';$t=Add-Type -MemberDefinition $c -Name 'M' -Namespace 'W' -PassThru;Get-Process|ForEach-Object{try{$t::EmptyWorkingSet($_.Handle)}catch{}}"""
+        objShell.Run ps, 0, True
+        Log "SUCCESS: RAM PURGED"
+    End Sub
+
+    ' --- 2. SAFE TEMP WIPE ---
+    Sub RunTemp()
+        Log "PURGING SYSTEM JUNK..."
+        ps = "powershell -NoProfile -WindowStyle Hidden -Command ""Remove-Item -Path $env:TEMP\* -Recurse -Force -ErrorAction SilentlyContinue; Remove-Item -Path C:\Windows\Temp\* -Recurse -Force -ErrorAction SilentlyContinue"""
+        objShell.Run ps, 0, True
+        Log "SUCCESS: CACHE CLEARED"
+    End Sub
+
+    ' --- 3. KILL TELEMETRY ---
+    Sub RunTele()
+        Log "TERMINATING TELEMETRY SERVICES..."
+        objShell.Run "cmd /c sc stop DiagTrack & sc config DiagTrack start= disabled", 0, True
+        Log "SUCCESS: PRIVACY LOCKED"
+    End Sub
+
+    ' --- 4. CR4ZED POWER PLAN ---
+    Sub RunPlan()
+        Log "INJECTING CR4ZED POWER PLAN..."
+        ' Step 1: Duplicate Ultimate Performance
+        objShell.Run "cmd /c powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61", 0, True
+        ' Step 2: Set as active
+        objShell.Run "cmd /c powercfg /setactive e9a42b02-d5df-448d-aa00-03f14749eb61", 0, True
+        ' Step 3: Tweak for 100% Processor speed (No throttles)
+        objShell.Run "cmd /c powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 100", 0, True
+        objShell.Run "cmd /c powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX 100", 0, True
+        Log "SUCCESS: CR4ZED PLAN ACTIVE"
+    End Sub
+</SCRIPT>
+</HEAD>
+<BODY>
+    <div class="header">CR4ZED</div>
+    <div class="tagline">ULTIMATE OPTIMIZER // 2026</div>
+
+    <button class="btn" onclick="RunMem()">[ PURGE RAM ]</button>
+    <button class="btn" onclick="RunTemp()">[ WIPE TEMP ]</button>
+    <button class="btn" onclick="RunTele()">[ KILL TELEMETRY ]</button>
+    <button class="btn" onclick="RunPlan()">[ ACTIVATE CR4ZED PLAN ]</button>
+
+    <div id="console">SYSTEM: READY</div>
+    <div style="font-size: 8px; color: #1a1a1a; margin-top: 10px;">MUST RUN AS ADMINISTRATOR</div>
+</BODY>
+</HTML>
